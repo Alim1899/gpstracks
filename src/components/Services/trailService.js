@@ -9,9 +9,17 @@ import {
   GeoPoint,
   getDoc,
   Timestamp,
+  updateDoc,
 } from "firebase/firestore";
-import { db, rtdb} from "@/firebaseConfig";
-import { simplify, encodeTrack, getBounds,decodeTrack } from "@/components/Utils/geometry";
+import { db, rtdb } from "@/firebaseConfig";
+
+import {
+  simplify,
+  encodeTrack,
+  getBounds,
+  decodeTrack,
+  encodePreview,
+} from "@/components/Utils/geometry";
 import {
   estimateHours,
   getDifficultyLevel,
@@ -49,7 +57,7 @@ function encodeForStorage(coords) {
  * input: toTrailInput()-ის შედეგი, track: parseTrackFile()-ის შედეგი
  */
 export function buildTrailDocs(input, track, user) {
-    const { coords, stats, meta, waypoints } = track;
+  const { coords, stats, meta, waypoints } = track;
   const [startLng, startLat] = coords[0];
   const [endLng, endLat] = coords.at(-1);
 
@@ -75,6 +83,7 @@ export function buildTrailDocs(input, track, user) {
     start: new GeoPoint(startLat, startLng),
     end: new GeoPoint(endLat, endLng),
     bounds: getBounds(coords),
+    preview: encodePreview(coords),
     // ავტორის ჩაწერის თარიღი და წყარო ფაილი
     recordedAt: meta.recordedAt ? Timestamp.fromMillis(meta.recordedAt) : null,
     source: {
@@ -101,7 +110,11 @@ export function buildTrailDocs(input, track, user) {
     updatedAt: serverTimestamp(),
   };
 
-  const trackDoc = { authorId: user.uid, ...encodeForStorage(coords), waypoints };
+  const trackDoc = {
+    authorId: user.uid,
+    ...encodeForStorage(coords),
+    waypoints,
+  };
   return { trail, trackDoc };
 }
 
@@ -116,6 +129,15 @@ export async function createTrail(id, { trail, trackDoc }) {
   batch.set(doc(db, "trailTracks", id), trackDoc);
   await batch.commit();
   return id;
+}
+// ავტორის ყველა ბილიკი (ნებისმიერი სტატუსით), ახლები წინ
+export async function fetchMyTrails(uid) {
+  const snap = await getDocs(
+    query(collection(db, "trails"), where("authorId", "==", uid)),
+  );
+  return snap.docs
+    .map((d) => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0));
 }
 
 // მხოლოდ გამოქვეყნებული ბილიკები (Rules სხვას არ დაუშვებს)
@@ -142,9 +164,17 @@ export async function fetchTrailTrack(id) {
   if (!snap.exists()) return null;
   const data = snap.data();
   // normalizeWaypoint: ძველ ჩანაწერებსაც სწორი ტიპი და სუფთა აღწერა ჰქონდეთ
-  return { coords: decodeTrack(data), waypoints: (data.waypoints ?? []).map(normalizeWaypoint) };
+  return {
+    coords: decodeTrack(data),
+    waypoints: (data.waypoints ?? []).map(normalizeWaypoint),
+  };
 }
-
+// ძველ ბილიკებს preview არ აქვთ: ივსება, როცა ავტორი/ადმინი სრულ ტრეკს ჩატვირთავს
+export async function savePreview(id, coords) {
+  const preview = encodePreview(coords);
+  await updateDoc(doc(db, "trails", id), { preview });
+  return preview;
+}
 // ავტორი ცვლის წერტილებს არსებულ ბილიკზე (ტრეკი და დანარჩენი ველები უცვლელია)
 export async function updateTrailWaypoints(id, waypoints) {
   const batch = writeBatch(db);
@@ -189,4 +219,3 @@ export async function saveOriginalFile(trailId, file, user) {
     return false;
   }
 }
-

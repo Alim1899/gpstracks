@@ -5,6 +5,11 @@ import { ProtectedRoute } from "@/components/Features/Auth/ProtectedRoute/Protec
 import { Loader } from "./components/UI/Index";
 import { AdminRoute } from "./components/Features/Auth/ProtectedRoute/AdminRoute";
 // გვერდები ცალკე ფაილებად; named export-ს lazy-სთვის default-ად ვაქცევთ
+const MyTrailsPage = lazy(() =>
+  import("@/components/Features/Trails/Pages/MyTrailsPage/MyTrailsPage").then((m) => ({
+    default: m.MyTrailsPage,
+  })),
+);
 const AdminPage = lazy(() =>
   import("@/components/Features/Admin/Pages/AdminPage").then((m) => ({
     default: m.AdminPage,
@@ -52,6 +57,7 @@ function App() {
             <Route path="trails/:id" element={<TrailPage />} />
             <Route element={<ProtectedRoute />}>
               <Route path="upload" element={<UploadPage />} />
+              <Route path="my-trails" element={<MyTrailsPage />} />
             </Route>
             <Route element={<AdminRoute />}>
               <Route path="admin" element={<AdminPage />} />

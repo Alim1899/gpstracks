@@ -6,10 +6,10 @@ import { Alert, Loader } from "@/components/UI/Index";
 import { localized } from "@/components/Utils/localized";
 import { MODERATION_STATUSES } from "@/components/Services/adminService";
 import { useModerationTrails, useStatusCounts } from "@/hooks/useAdmin";
-import { useTrailTrack } from "@/hooks/useTrails";
 import { TrackMap } from "@/components/Features/Trails/TrackMap/TrackMap";
 import { ModerationPanel } from "../ModerationPanel/ModerationPanel";
 import styles from "./AdminPage.module.css";
+import { useBackfillPreview, useTrailTrack } from "@/hooks/useTrails";
 import { authorLabel } from "@/components/Utils/author";
 
 // ძებნა: სათაური (ყველა ენაზე), ავტორი, მუნიციპალიტეტები (ნათარგმნი სახელით) და ID
@@ -32,6 +32,7 @@ function TrailPreview({ trail }) {
   const { data: track, isLoading, isError } = useTrailTrack(trail.id);
   const [selectedWaypoint, setSelectedWaypoint] = useState(null);
   const title = localized(trail.title, i18n.resolvedLanguage);
+    useBackfillPreview(trail, track);
 
   return (
     <div className={styles.preview}>

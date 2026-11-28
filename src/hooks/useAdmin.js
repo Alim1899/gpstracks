@@ -18,15 +18,24 @@ export function useIsAdmin() {
     enabled: Boolean(uid),
     staleTime: Infinity,
   });
-  return { isAdmin: q.data === true, loading: loading || (Boolean(uid) && q.isLoading) };
+  return {
+    isAdmin: q.data === true,
+    loading: loading || (Boolean(uid) && q.isLoading),
+  };
 }
 
 export function useModerationTrails(status) {
-  return useQuery({ queryKey: ["admin", "trails", status], queryFn: () => fetchTrailsByStatus(status) });
+  return useQuery({
+    queryKey: ["admin", "trails", status],
+    queryFn: () => fetchTrailsByStatus(status),
+  });
 }
 
 export function useStatusCounts() {
-  return useQuery({ queryKey: ["admin", "counts"], queryFn: fetchStatusCounts });
+  return useQuery({
+    queryKey: ["admin", "counts"],
+    queryFn: fetchStatusCounts,
+  });
 }
 
 // ცვლილების შემდეგ: ადმინის სიები, მთავარი გვერდის სია და ბილიკის გვერდი ახლდება
@@ -35,6 +44,7 @@ function useRefresh() {
   return (id) => {
     queryClient.invalidateQueries({ queryKey: ["admin"] });
     queryClient.invalidateQueries({ queryKey: ["trails"] });
+    queryClient.invalidateQueries({ queryKey: ["myTrails"] });
     queryClient.invalidateQueries({ queryKey: ["trail", id] });
   };
 }
@@ -43,7 +53,8 @@ export function useModerate() {
   const { user } = useAuth();
   const refresh = useRefresh();
   return useMutation({
-    mutationFn: ({ id, status, reason = "" }) => moderateTrail(id, { status, reason, adminId: user.uid }),
+    mutationFn: ({ id, status, reason = "" }) =>
+      moderateTrail(id, { status, reason, adminId: user.uid }),
     onSuccess: (_, { id }) => refresh(id),
   });
 }

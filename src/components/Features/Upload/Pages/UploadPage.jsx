@@ -28,9 +28,11 @@ import { FileDropzone } from "../FileDropzone/FileDropzone";
 import { TrailForm } from "../TrailForm/TrailForm";
 import { WaypointEditor } from "../WaypointEditor/WaypointEditor";
 import styles from "./UploadPage.module.css";
+import { useQueryClient } from "@tanstack/react-query";
 
 export function UploadPage() {
   const { t } = useTranslation();
+    const queryClient = useQueryClient();
   const { user } = useAuth();
   const [track, setTrack] = useState(null); // { file, fileName, coords, stats, waypoints, meta, routeType, municipalities }
   const [error, setError] = useState(null); // თარგმანის გასაღები
@@ -107,6 +109,7 @@ export function UploadPage() {
       user,
     );
     await createTrail(id, { trail: { ...trail, hasOriginal }, trackDoc });
+        queryClient.invalidateQueries({ queryKey: ["myTrails"] });
     setSavedId(id);
     window.scrollTo({ top: 0 });
   }

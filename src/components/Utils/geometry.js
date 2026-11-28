@@ -155,3 +155,22 @@ export function detectRouteType(coords, distanceKm) {
 
   return near / secondHalf.length > 0.7 ? "outAndBack" : "loop";
 }
+
+
+// პატარა ესკიზი სიებისთვის (trail დოკუმენტში ინახება → ცალკე წაკითხვა არ სჭირდება)
+// სიმაღლის გარეშე, მაქს. ~150 წერტილი (≈1–1.5 KB)
+const PREVIEW_MAX_POINTS = 150;
+const PREVIEW_TOLERANCES = [25, 50, 100, 200, 400, 800]; // მ
+
+export function encodePreview(coords) {
+  const flat = coords.map(([lng, lat]) => [lng, lat]);
+  let simplified = flat;
+  for (const tolerance of PREVIEW_TOLERANCES) {
+    simplified = simplify(flat, tolerance);
+    if (simplified.length <= PREVIEW_MAX_POINTS) break;
+  }
+  return encodeTrack(simplified).path;
+}
+
+// preview → Leaflet-ის [lat, lng][]
+export const decodePreview = (path) => decodeTrack({ path }).map(([lng, lat]) => [lat, lng]);

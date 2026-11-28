@@ -28,6 +28,27 @@
     "title": "Notifications",
     "empty": "You have no new notifications"
   },
+  "myTrails": {
+    "enlargeMap": "Enlarge map",
+    "title": "My trails",
+    "tabs": {
+      "published": "Published",
+      "pending": "Pending",
+      "rejected": "Rejected"
+    },
+    "untitled": "Untitled",
+    "pendingNote": "Awaiting review. Only you can see it for now.",
+    "reason": "Reason:",
+    "edit": "Edit",
+    "editSoon": "Coming soon",
+    "loadError": "Could not load your trails",
+    "emptyAll": "You haven't uploaded any trails yet.",
+    "empty": {
+      "published": "You have no published trails yet.",
+      "pending": "You have no trails awaiting review.",
+      "rejected": "You have no rejected trails."
+    }
+  },
   "editProfile": {
     "title": "Edit profile",
     "firstName": "First name",

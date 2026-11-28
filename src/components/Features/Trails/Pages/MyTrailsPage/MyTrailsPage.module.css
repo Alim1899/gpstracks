@@ -1,0 +1,114 @@
+.page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-8);
+}
+
+.title { margin: 0 0 var(--space-4); font-size: 24px; }
+
+/* ---------- tabs (AdminPage-ის მსგავსი) ---------- */
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  overflow-x: auto;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab:hover { color: var(--color-text); }
+.activeTab { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+
+.count {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.countAlert { background: var(--color-error-soft); color: var(--color-error); }
+
+/* ---------- list ---------- */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+    align-items: center;
+}
+
+.info { min-width: 0; }
+
+.trailTitle {
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.trailTitle:hover { color: var(--color-primary); text-decoration: underline; }
+
+.meta { margin: var(--space-1) 0 0; font-size: 13px; color: var(--color-muted); }
+
+.pendingNote { margin: var(--space-2) 0 0; font-size: 13px; color: var(--color-muted); }
+
+.reason {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 8px;
+  background: var(--color-error-soft);
+  color: var(--color-error);
+  font-size: 14px;
+  white-space: pre-line;
+}
+
+.editBtn { flex-shrink: 0; }
+
+/* ---------- empty ---------- */
+.empty {
+  padding: var(--space-8) 0;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.uploadLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .row { flex-direction: column; }
+}
+.info { flex: 1; min-width: 0; }

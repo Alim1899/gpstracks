@@ -1,0 +1,108 @@
+/* ---------- thumbnail ---------- */
+.thumb {
+  position: relative;
+  flex-shrink: 0;
+  width: 160px;
+  height: 110px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: zoom-in;
+  background: #fff;
+}
+
+.map {
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none; /* დაჭერა ღილაკს მიდის და არა რუკას */
+}
+.tiles {
+  opacity: 0.65;
+}
+.expand {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--color-text);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.thumb:hover .expand,
+.thumb:focus-visible .expand {
+  opacity: 1;
+}
+
+/* სენსორულ ეკრანზე hover არ არის: ღილაკი ყოველთვის ჩანს */
+@media (hover: none) {
+  .expand {
+    opacity: 1;
+  }
+}
+
+/* ---------- lightbox ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1500; /* header-ის (1100) ზემოთ */
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.55);
+}
+
+.lightbox {
+  --map-height: 100%; /* TrackMap მთელ სიმაღლეს იკავებს */
+  position: relative;
+  width: 50vw;
+  height: 50vh;
+  background: var(--color-surface);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.3);
+}
+
+/* ქვედა-მარცხენა: ზედა კუთხეებში zoom, ფენები და სრულეკრანი დგას */
+.close {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  z-index: 1000; /* Leaflet-ის კონტროლების ზემოთ */
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-surface);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+  cursor: pointer;
+}
+
+.state {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+}
+
+@media (max-width: 640px) {
+  .thumb {
+    width: 100%;
+    height: 140px;
+  }
+
+  .lightbox {
+    width: 85vw;
+    height: 85vw;
+  }
+}
