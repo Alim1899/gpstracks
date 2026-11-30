@@ -31,19 +31,30 @@ export function ModerationPanel({ trail, onDeleted, compact = false }) {
   function submitReject(e) {
     e.preventDefault();
     if (!reason.trim()) return setReasonError(true);
-    moderate.mutate({ id: trail.id, status: "rejected", reason }, { onSuccess: close });
+    moderate.mutate(
+      { trail, status: "rejected", reason },
+      { onSuccess: close },
+    );
   }
 
   return (
-    <section className={`${styles.panel} ${compact ? styles.compact : ""}`} aria-label={t("admin.moderation")}>
+    <section
+      className={`${styles.panel} ${compact ? styles.compact : ""}`}
+      aria-label={t("admin.moderation")}
+    >
       {!compact && (
         <p className={styles.head}>
-          {t("admin.moderation")}: <span className={styles.status} data-status={status}>{t(`admin.status.${status}`)}</span>
+          {t("admin.moderation")}:{" "}
+          <span className={styles.status} data-status={status}>
+            {t(`admin.status.${status}`)}
+          </span>
         </p>
       )}
 
       {status === "rejected" && trail.rejectReason && (
-        <p className={styles.reason}>{t("admin.reason", { reason: trail.rejectReason })}</p>
+        <p className={styles.reason}>
+          {t("admin.reason", { reason: trail.rejectReason })}
+        </p>
       )}
 
       {mode === "reject" ? (
@@ -62,9 +73,17 @@ export function ModerationPanel({ trail, onDeleted, compact = false }) {
             }}
           />
           <div className={styles.actions}>
-            <Button variant="outline" onClick={close} disabled={busy}>{t("admin.cancel")}</Button>
-            <Button type="submit" className={styles.danger} loading={moderate.isPending}>
-              {status === "published" ? t("admin.unpublish") : t("admin.reject")}
+            <Button variant="outline" onClick={close} disabled={busy}>
+              {t("admin.cancel")}
+            </Button>
+            <Button
+              type="submit"
+              className={styles.danger}
+              loading={moderate.isPending}
+            >
+              {status === "published"
+                ? t("admin.unpublish")
+                : t("admin.reject")}
             </Button>
           </div>
         </form>
@@ -72,11 +91,15 @@ export function ModerationPanel({ trail, onDeleted, compact = false }) {
         <div className={styles.form}>
           <p className={styles.confirm}>{t("admin.confirmDelete")}</p>
           <div className={styles.actions}>
-            <Button variant="outline" onClick={close} disabled={busy}>{t("admin.cancel")}</Button>
+            <Button variant="outline" onClick={close} disabled={busy}>
+              {t("admin.cancel")}
+            </Button>
             <Button
               className={styles.danger}
               loading={remove.isPending}
-              onClick={() => remove.mutate(trail.id, { onSuccess: () => onDeleted?.() })}
+              onClick={() =>
+                remove.mutate(trail.id, { onSuccess: () => onDeleted?.() })
+              }
             >
               {t("admin.confirmDeleteButton")}
             </Button>
@@ -88,25 +111,39 @@ export function ModerationPanel({ trail, onDeleted, compact = false }) {
             <Button
               loading={moderate.isPending}
               disabled={busy}
-              onClick={() => moderate.mutate({ id: trail.id, status: "published" })}
+              onClick={() => moderate.mutate({ trail, status: "published" })}
             >
               <Check size={16} /> {t("admin.approve")}
             </Button>
           )}
           {status !== "rejected" && (
-            <Button variant="outline" disabled={busy} onClick={() => setMode("reject")}>
-              <X size={16} /> {status === "published" ? t("admin.unpublish") : t("admin.reject")}
+            <Button
+              variant="outline"
+              disabled={busy}
+              onClick={() => setMode("reject")}
+            >
+              <X size={16} />{" "}
+              {status === "published"
+                ? t("admin.unpublish")
+                : t("admin.reject")}
             </Button>
           )}
           {status === "rejected" && (
-            <Button variant="outline" className={styles.dangerOutline} disabled={busy} onClick={() => setMode("delete")}>
+            <Button
+              variant="outline"
+              className={styles.dangerOutline}
+              disabled={busy}
+              onClick={() => setMode("delete")}
+            >
               <Trash2 size={16} /> {t("admin.delete")}
             </Button>
           )}
         </div>
       )}
 
-      {(moderate.isError || remove.isError) && <Alert variant="error">{t("admin.actionError")}</Alert>}
+      {(moderate.isError || remove.isError) && (
+        <Alert variant="error">{t("admin.actionError")}</Alert>
+      )}
     </section>
   );
 }

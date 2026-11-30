@@ -7,12 +7,12 @@ import {
   getDocs,
   query,
   serverTimestamp,
-  updateDoc,
   where,
   writeBatch,
 } from "firebase/firestore";
 import { ref, remove } from "firebase/database";
 import { db, rtdb } from "@/firebaseConfig";
+import { addModerationNotification } from "./notificationService";
 
 export const MODERATION_STATUSES = ["pending", "published", "rejected"];
 export const MAX_REJECT_REASON = 500;
@@ -49,15 +49,25 @@ export async function fetchStatusCounts() {
  * სტატუსის შეცვლა: published | rejected | pending
  * rejected-ს მიზეზი სჭირდება (ავტორი ხედავს), სხვა სტატუსზე მიზეზი იშლება
  */
-export async function moderateTrail(id, { status, reason, adminId }) {
-  await updateDoc(doc(db, "trails", id), {
+/**
+ * სტატუსის შეცვლა: published | rejected | pending
+ * rejected-ს მიზეზი სჭირდება (ავტორი ხედავს), სხვა სტატუსზე მიზეზი იშლება
+ * დადასტურებისას და უარყოფისას ავტორს შეტყობინება იმავე batch-ში ეგზავნება
+ */
+export async function moderateTrail(trail, { status, reason, adminId }) {
+  const cleanReason = status === "rejected" ? reason.trim().slice(0, MAX_REJECT_REASON) : "";
+  const batch = writeBatch(db);
+  batch.update(doc(db, "trails", trail.id), {
     status,
-    rejectReason: status === "rejected" ? reason.trim().slice(0, MAX_REJECT_REASON) : deleteField(),
+    rejectReason: cleanReason || deleteField(),
     ...(status === "published" && { publishedAt: serverTimestamp() }),
     moderatedBy: adminId,
     moderatedAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
+  if (status === "published") addModerationNotification(batch, trail, { type: "trailPublished" });
+  if (status === "rejected") addModerationNotification(batch, trail, { type: "trailRejected", reason: cleanReason });
+  await batch.commit();
 }
 
 // სრული წაშლა: ბილიკი + ტრეკი (ერთად), შემდეგ ორიგინალი ფაილი RTDB-დან

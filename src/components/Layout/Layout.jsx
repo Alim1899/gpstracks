@@ -8,7 +8,7 @@ import UserMenu from "@/components/Features/UserMenu/UserMenu";
 import styles from "./Layout.module.css";
 
 const Layout = () => {
-  const isAdmin = useIsAdmin();
+  const {isAdmin} = useIsAdmin();
   const { t } = useTranslation();
   const { user, loading } = useAuth();
   const { pathname } = useLocation();
@@ -35,7 +35,7 @@ const Layout = () => {
               {!loading &&
                 (user ? (
                   <div className={styles.user}>
-                    {isAdmin === true && (
+                    {isAdmin && (
                       <Link
                         to="/admin"
                         className={styles.iconButton}

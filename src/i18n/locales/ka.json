@@ -48,7 +48,12 @@
 
   "notifications": {
     "title": "შეტყობინებები",
-    "empty": "ახალი შეტყობინება არ გაქვთ"
+    "empty": "ახალი შეტყობინება არ გაქვთ",
+    "trailPublished": "ბილიკი გამოქვეყნდა",
+    "trailRejected": "ბილიკი უარყოფილია",
+    "reason": "მიზეზი: {{reason}}",
+    "unread_one": "{{count}} წაუკითხავი შეტყობინება",
+    "unread_other": "{{count}} წაუკითხავი შეტყობინება"
   },
   "editProfile": {
     "title": "პროფილის რედაქტირება",

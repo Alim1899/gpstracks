@@ -8,6 +8,7 @@ import NotificationsModal from "./NotificationsModal";
 import EditProfileModal from "./EditProfileModal";
 import DeleteAccountModal from "./DeleteAccountModal";
 import styles from "./UserMenu.module.css";
+import { useNotifications } from "@/hooks/useNotifications";
 
 export default function UserMenu() {
   const { t } = useTranslation();
@@ -19,6 +20,7 @@ export default function UserMenu() {
   const [panelOpen, setPanelOpen] = useState(false);
   const [modal, setModal] = useState(null); // "notifications" | "edit" | "delete" | null
   const [profile, setProfile] = useState(null);
+  const { notifications, unread } = useNotifications(user?.uid);
 
   useEffect(() => {
     if (!user) return;
@@ -73,12 +75,19 @@ export default function UserMenu() {
 
   const fullName = profile
     ? `${profile.firstName} ${profile.lastName}`.trim()
-    : user.displayName ?? user.email;
+    : (user.displayName ?? user.email);
 
   const avatar = user.photoURL ? (
-    <img src={user.photoURL} alt="" className={styles.avatar} referrerPolicy="no-referrer" />
+    <img
+      src={user.photoURL}
+      alt=""
+      className={styles.avatar}
+      referrerPolicy="no-referrer"
+    />
   ) : (
-    <span className={styles.avatarFallback}>{(fullName?.[0] ?? "?").toUpperCase()}</span>
+    <span className={styles.avatarFallback}>
+      {(fullName?.[0] ?? "?").toUpperCase()}
+    </span>
   );
 
   return (
@@ -88,8 +97,16 @@ export default function UserMenu() {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-label={
+          unread ? t("notifications.unread", { count: unread }) : undefined
+        }
       >
         {avatar}
+        {unread > 0 && (
+          <span className={styles.unreadBadge}>
+            {unread > 9 ? "9+" : unread}
+          </span>
+        )}
       </button>
 
       {open && (
@@ -109,9 +126,21 @@ export default function UserMenu() {
             {t("userMenu.myTrails")}
           </Link>
 
-          <button className={styles.item} onClick={() => openModal("notifications")}>
+          <button
+            className={styles.item}
+            onClick={() => openModal("notifications")}
+          >
             {t("userMenu.notifications")}
+            {unread > 0 && <span className={styles.unreadBadge}>{unread}</span>}
           </button>
+
+          {modal === "notifications" && (
+            <NotificationsModal
+              uid={user.uid}
+              notifications={notifications}
+              onClose={closeModal}
+            />
+          )}
 
           <div className={styles.panelAnchor}>
             <button
@@ -120,7 +149,11 @@ export default function UserMenu() {
               aria-expanded={panelOpen}
             >
               {t("userMenu.interface")}
-              <span className={`${styles.chevron} ${panelOpen ? styles.chevronOpen : ""}`}>›</span>
+              <span
+                className={`${styles.chevron} ${panelOpen ? styles.chevronOpen : ""}`}
+              >
+                ›
+              </span>
             </button>
 
             {panelOpen && (
@@ -137,13 +170,18 @@ export default function UserMenu() {
           </button>
 
           <button className={styles.item} disabled>
-            {t("userMenu.pro")} <span className={styles.badgeMuted}>{t("userMenu.soon")}</span>
+            {t("userMenu.pro")}{" "}
+            <span className={styles.badgeMuted}>{t("userMenu.soon")}</span>
           </button>
 
           <hr className={styles.divider} />
 
           <div className={styles.row}>
-            <button className={styles.item} onClick={() => openModal("edit")} disabled={!profile}>
+            <button
+              className={styles.item}
+              onClick={() => openModal("edit")}
+              disabled={!profile}
+            >
               {t("userMenu.editProfile")}
             </button>
             <button
@@ -161,8 +199,13 @@ export default function UserMenu() {
         </div>
       )}
 
-      {modal === "notifications" && <NotificationsModal onClose={closeModal} />}
-
+      {modal === "notifications" && (
+        <NotificationsModal
+          uid={user.uid}
+          notifications={notifications}
+          onClose={closeModal}
+        />
+      )}
       {modal === "edit" && (
         <EditProfileModal
           onClose={closeModal}
@@ -173,7 +216,17 @@ export default function UserMenu() {
       )}
 
       {modal === "delete" && (
-        <DeleteAccountModal onClose={closeModal} onDeleted={() => navigate("/")} />
+        <DeleteAccountModal
+          onClose={closeModal}
+          onDeleted={() => navigate("/")}
+        />
+      )}
+      {modal === "notifications" && (
+        <NotificationsModal
+          uid={user.uid}
+          notifications={notifications}
+          onClose={closeModal}
+        />
       )}
     </div>
   );

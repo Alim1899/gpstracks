@@ -53,12 +53,11 @@ export function useModerate() {
   const { user } = useAuth();
   const refresh = useRefresh();
   return useMutation({
-    mutationFn: ({ id, status, reason = "" }) =>
-      moderateTrail(id, { status, reason, adminId: user.uid }),
-    onSuccess: (_, { id }) => refresh(id),
+    mutationFn: ({ trail, status, reason = "" }) =>
+      moderateTrail(trail, { status, reason, adminId: user.uid }),
+    onSuccess: (_, { trail }) => refresh(trail.id),
   });
 }
-
 export function useDeleteTrail() {
   const queryClient = useQueryClient();
   const refresh = useRefresh();

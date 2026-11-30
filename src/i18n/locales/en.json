@@ -26,7 +26,12 @@
   },
   "notifications": {
     "title": "Notifications",
-    "empty": "You have no new notifications"
+    "empty": "You have no new notifications",
+    "trailPublished": "Trail published",
+    "trailRejected": "Trail rejected",
+    "reason": "Reason: {{reason}}",
+    "unread_one": "{{count}} unread notification",
+    "unread_other": "{{count}} unread notifications"
   },
   "myTrails": {
     "enlargeMap": "Enlarge map",
